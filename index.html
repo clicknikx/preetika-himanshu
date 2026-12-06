@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Preetika &amp; Himanshu · An invitation with love</title>
+<meta name="description" content="Preetika and Himanshu are getting married. Light the diya to open your invitation.">
+<meta name="theme-color" content="#0E0827">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Preetika &amp; Himanshu · We are getting married">
+<meta property="og:description" content="An invitation with love. Light the diya to open it.">
+<meta property="og:image" content="https://clicknikx.github.io/preetika-himanshu/assets/img/og.jpg">
+<meta property="og:url" content="https://clicknikx.github.io/preetika-himanshu/">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="625">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/icon-32.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Lora:wght@400;500;600;700&amp;family=Pinyon+Script&amp;family=Tiro+Devanagari+Hindi&amp;display=swap">
+<link rel="preload" as="image" href="assets/img/h-unlit.webp" fetchpriority="high">
+<link rel="stylesheet" href="css/style.css">
+<script src="vendor/gsap.min.js" defer></script>
+<script src="vendor/ScrollTrigger.min.js" defer></script>
+<script src="vendor/lenis.min.js" defer></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body class="is-locked">
+
+<canvas class="fx" id="fx" aria-hidden="true"></canvas>
+
+<div class="loader" id="loader" role="status" aria-label="Opening the invitation">
+  <img class="loader__ganesha" src="assets/img/e1.webp" alt="" width="480" height="480">
+  <p class="loader__mantra" lang="hi">॥ श्री गणेशाय नमः ॥</p>
+  <span class="loader__line" aria-hidden="true"></span>
+</div>
+
+<main>
+  <!-- ============ OPENING: tap to light the diya ============ -->
+  <section class="opening" id="opening" aria-label="Open the invitation">
+    <div class="opening__stage" id="openingStage">
+      <div class="opening__frame" id="openingFrame">
+        <div class="opening__zoom" id="openingZoom">
+          <img class="opening__img opening__img--unlit" src="assets/img/h-unlit.webp" alt="A carved Rajasthani palace arch at night, with a single brass diya" width="1080" height="1910" fetchpriority="high">
+          <img class="opening__img opening__img--lit" src="assets/img/h-lit.webp" alt="" width="1080" height="1910" decoding="async">
+          <video class="opening__video" id="v0" src="assets/video/v0-idle.mp4" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video>
+          <video class="opening__video" id="v1" src="assets/video/v1-light.mp4" playsinline preload="auto" aria-hidden="true"></video>
+          <video class="opening__video" id="v2" src="assets/video/v2-lit.mp4" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+        </div>
+        <div class="opening__night" id="openingNight" aria-hidden="true"></div>
+
+        <div class="gate-copy" id="gateCopy">
+          <p class="gate-copy__mantra" lang="hi">॥ श्री गणेशाय नमः ॥</p>
+          <p class="gate-copy__lede">An invitation with love</p>
+        </div>
+
+        <div class="names-copy" id="namesCopy">
+          <h1 class="names">
+            <span class="names__line gold">Preetika</span>
+            <span class="names__amp gold">&amp;</span>
+            <span class="names__line gold">Himanshu</span>
+          </h1>
+          <img class="names__divider" src="assets/img/o1.webp" alt="" width="1200" height="514">
+          <p class="names__caps">We are getting married</p>
+        </div>
+
+        <button class="tap" id="tap" type="button">
+          <span class="tap__label">Tap the diya to begin</span>
+          <span class="tap__ring" aria-hidden="true"></span>
+        </button>
+
+        <div class="scroll-cue" id="scrollCue">
+          <button class="scroll-cue__btn" id="openInvite" type="button">
+            <span>Open the invitation</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <p class="scroll-cue__hint" id="scrollHint" aria-hidden="true">or swipe up</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MOMENTS OF TREASURE · plum velvet, 3D gallery ============ -->
+  <section class="sec sec--moments" id="moments" aria-labelledby="moments-title">
+    <div class="story" id="momentsPin">
+      <div class="story__bg" id="storyBg" aria-hidden="true"></div>
+      <div class="story__veil" aria-hidden="true"></div>
+      <header class="head story__head">
+        <h2 class="title" id="moments-title"><span class="ink" id="momentsInk">Moments of treasure</span></h2>
+        <p class="sub" id="momentsSub">The little moments. The lasting memories.</p>
+      </header>
+      <div class="story__stage arch" id="storyStage" role="img" aria-label="Photos of Preetika and Himanshu"></div>
+      <div class="story__meta" id="storyMeta" aria-hidden="true">
+        <span class="story__count"><span id="storyNow">01</span> / <span id="storyTotal">05</span></span>
+        <span class="story__bar"><span id="storyBar"></span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ THE INVITATION · indigo velvet, gold arch drawn by hand ============ -->
+  <section class="sec sec--invite" id="invitation" aria-label="The invitation">
+    <div class="mandala" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="blessing" id="blessing">
+        <span class="blessing__rays" aria-hidden="true"></span>
+        <img class="blessing__ganesha" src="assets/img/e1.webp" alt="Shri Ganesha" width="480" height="480" loading="lazy">
+        <p class="mantra" lang="hi" data-ink>॥ श्री गणेशाय नमः ॥</p>
+      </div>
+      <div class="invite" id="inviteCard">
+        <svg class="invite__outline" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true">
+          <path class="draw" pathLength="1" d="M50 158 H3 V44 A47 41 0 0 1 50 3"/>
+          <path class="draw" pathLength="1" d="M50 158 H97 V44 A47 41 0 0 0 50 3"/>
+          <path class="draw draw--inner" pathLength="1" d="M50 155 H6 V45 A44 38 0 0 1 50 7"/>
+          <path class="draw draw--inner" pathLength="1" d="M50 155 H94 V45 A44 38 0 0 0 50 7"/>
+        </svg>
+        <p class="invite__lead" data-ink>We joyfully invite you to celebrate the wedding of</p>
+        <h2 class="invite__names"><span class="ink gold">Himanshu</span><span class="amp gold" data-ink>&amp;</span><span class="ink gold">Preetika</span></h2>
+        <img class="divider" src="assets/img/o1.webp" alt="" width="1200" height="514" loading="lazy" data-ink>
+        <p class="label" data-ink>With the blessings of</p>
+        <p class="invite__family" data-ink><span>Manish Jalan &amp;</span> <span>Puja Jalan</span></p>
+        <p class="invite__family" data-ink><span>Surinder Chanana &amp;</span> <span>Seema Chanana</span></p>
+        <p class="invite__note" data-ink>And our loving family</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ A LITTLE SECRET · midnight spotlight, wax-sealed envelopes ============ -->
+  <section class="sec sec--secret" id="secret" aria-labelledby="secret-title">
+    <div class="spot" aria-hidden="true"></div>
+    <div class="wrap">
+      <header class="head">
+        <h2 class="title" id="secret-title"><span class="ink">A little secret awaits</span></h2>
+        <p class="label" data-rise>A date to remember</p>
+        <p class="sub" data-rise>Tap each envelope to reveal our special date</p>
+      </header>
+      <div class="envelopes" id="envelopes">
+        <button type="button" class="env" aria-label="Open the envelope for the day">
+          <span class="env__back"></span>
+          <span class="env__card"><span class="env__num">31</span><span class="env__lbl">Day</span></span>
+          <span class="env__front"></span>
+          <span class="env__flap"></span>
+          <span class="env__seal" aria-hidden="true">✦</span>
+        </button>
+        <button type="button" class="env" aria-label="Open the envelope for the month">
+          <span class="env__back"></span>
+          <span class="env__card"><span class="env__num">01</span><span class="env__lbl">Month</span></span>
+          <span class="env__front"></span>
+          <span class="env__flap"></span>
+          <span class="env__seal" aria-hidden="true">✦</span>
+        </button>
+        <button type="button" class="env" aria-label="Open the envelope for the year">
+          <span class="env__back"></span>
+          <span class="env__card"><span class="env__num">27</span><span class="env__lbl">Year</span></span>
+          <span class="env__front"></span>
+          <span class="env__flap"></span>
+          <span class="env__seal" aria-hidden="true">✦</span>
+        </button>
+        <video class="sparkle" id="sparkle" src="assets/video/v5-sparkle.mp4" playsinline preload="none" aria-hidden="true"></video>
+      </div>
+      <div class="date-reveal" id="dateReveal" aria-live="polite">
+        <p class="date-reveal__day">Sunday</p>
+        <p class="date-reveal__date gold">31.01.27</p>
+        <p class="date-reveal__line gold">Our forever begins</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COUNTDOWN · under the Milky Way, a turning gold astrolabe ============ -->
+  <section class="sec sec--count" id="countdown" aria-labelledby="countdown-title">
+    <div class="count-bg" aria-hidden="true">
+      <img src="assets/img/c1.webp" alt="" width="1080" height="1910" loading="lazy">
+      <video data-src="assets/video/v6-countdown.mp4" muted loop playsinline preload="none"></video>
+    </div>
+    <div class="wrap">
+      <header class="head">
+        <h2 class="title" id="countdown-title"><span class="ink">Countdown to forever</span></h2>
+      </header>
+      <div class="astro" id="astro" role="timer" aria-label="Time left until the wedding">
+        <svg class="astro__svg" viewBox="0 0 400 400" aria-hidden="true">
+          <defs>
+            <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1C2"/><stop offset=".5" stop-color="#D9B46A"/><stop offset="1" stop-color="#A47A2C"/></linearGradient>
+            <radialGradient id="gCore" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2A1B5E" stop-opacity=".95"/><stop offset="1" stop-color="#0E0827" stop-opacity=".9"/></radialGradient>
+          </defs>
+          <circle cx="200" cy="200" r="190" fill="rgba(14,8,39,.45)"/>
+          <circle class="astro__line draw" cx="200" cy="200" r="194" pathLength="1"/>
+          <circle class="astro__line astro__line--thin draw" cx="200" cy="200" r="184" pathLength="1"/>
+          <g class="astro__ticks" id="astroTicks"></g>
+          <circle class="astro__track" cx="200" cy="200" r="156"/>
+          <circle class="astro__sec" id="astroSec" cx="200" cy="200" r="156" pathLength="60" transform="rotate(-90 200 200)"/>
+          <g class="astro__stars" id="astroStars"></g>
+          <circle cx="200" cy="200" r="118" fill="url(#gCore)"/>
+          <circle class="astro__line astro__line--thin draw" cx="200" cy="200" r="118" pathLength="1"/>
+        </svg>
+        <div class="astro__hand" id="astroHand" aria-hidden="true"><span></span></div>
+        <div class="astro__center">
+          <span class="astro__days" id="cdDays">–</span>
+          <span class="astro__label">days to go</span>
+        </div>
+      </div>
+      <div class="flips">
+        <div class="flip"><span class="flip__num" id="cdHours">–</span><span class="flip__unit">Hours</span></div>
+        <div class="flip"><span class="flip__num" id="cdMins">–</span><span class="flip__unit">Minutes</span></div>
+        <div class="flip"><span class="flip__num" id="cdSecs">–</span><span class="flip__unit">Seconds</span></div>
+      </div>
+      <p class="count__note" id="cdNote" data-rise>until Sunday, 31 January 2027 · 4 PM</p>
+    </div>
+  </section>
+
+  <!-- ============ THE CELEBRATIONS · maroon night, gold timeline ============ -->
+  <section class="sec sec--events" id="celebrations" aria-labelledby="events-title">
+    <div class="wrap">
+      <header class="head">
+        <h2 class="title" id="events-title"><span class="ink">The celebrations</span></h2>
+        <p class="sub" data-rise>Come for the rituals. Stay for the memories.</p>
+        <p class="dates-banner" id="datesBanner"><span class="dates-banner__flower" aria-hidden="true">🌸</span> 30 – 31 January 2027 <span class="dates-banner__flower" aria-hidden="true">🌸</span></p>
+      </header>
+
+      <div class="timeline" id="timeline">
+        <div class="timeline__rail" aria-hidden="true"><div class="timeline__fill" id="timelineFill"></div><div class="timeline__dot" id="timelineDot"></div></div>
+
+        <h3 class="day"><span class="day__chip">Saturday · 30 January</span></h3>
+
+        <article class="event event--haldi" id="evHaldi" aria-labelledby="ev-haldi">
+          <div class="event__art">
+            <img src="assets/img/ev-haldi.webp" alt="Illustration of Preetika and Himanshu laughing together in yellow at their Haldi and Mehendi" width="900" height="1350" loading="lazy">
+          </div>
+          <div class="event__body">
+            <h4 class="event__name" id="ev-haldi">Haldi &amp; Mehendi</h4>
+            <p class="event__hi" lang="hi">हल्दी · मेहंदी</p>
+            <p class="event__time"><span class="event__clock" aria-hidden="true"></span>11:00 AM onwards</p>
+            <div class="event__dress">
+              <p class="event__dress-label">Dress theme</p>
+              <p class="event__dress-text">Yellow, lemon &amp; golds</p>
+              <div class="swatches" aria-hidden="true"><span style="--c:#F5C518"></span><span style="--c:#EFE35C"></span><span style="--c:#D4AF37"></span></div>
+            </div>
+            <button class="cal-link" type="button" data-cal="haldi-mehendi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13.2v4.6M9.7 15.5h4.6"/></svg>Add to calendar</button>
+          </div>
+        </article>
+
+        <article class="event event--glam" id="evGlam" aria-labelledby="ev-glam">
+          <div class="event__art">
+            <img src="assets/img/ev-engagement.webp" alt="Illustration of Himanshu slipping the engagement ring on Preetika's finger under a starry sky" width="900" height="1350" loading="lazy">
+          </div>
+          <div class="event__body">
+            <h4 class="event__name" id="ev-glam">Engagement &amp; Cocktail</h4>
+            <p class="event__hi" lang="hi">सगाई · कॉकटेल</p>
+            <p class="event__time"><span class="event__clock" aria-hidden="true"></span>7:00 PM onwards</p>
+            <button class="cal-link" type="button" data-cal="engagement-cocktail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13.2v4.6M9.7 15.5h4.6"/></svg>Add to calendar</button>
+          </div>
+        </article>
+
+        <h3 class="day"><span class="day__pre">The next day</span><span class="day__chip">Sunday · 31 January</span></h3>
+
+        <article class="event event--wedding" id="evWedding" aria-labelledby="ev-wedding">
+          <div class="event__art">
+            <img src="assets/img/ev-wedding.webp" alt="Illustration of Preetika and Himanshu taking their pheras around the sacred fire at sunset" width="900" height="1350" loading="lazy">
+          </div>
+          <div class="event__body">
+            <h4 class="event__name" id="ev-wedding">The Wedding</h4>
+            <p class="event__hi" lang="hi">विवाह</p>
+            <p class="event__time"><span class="event__clock" aria-hidden="true"></span>4:00 PM onwards</p>
+            <ol class="event__flow">
+              <li><strong>Sundowner wedding</strong></li>
+              <li>Followed by early pheras</li>
+              <li>Then Sufi night dinner</li>
+            </ol>
+            <button class="cal-link" type="button" data-cal="wedding"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13.2v4.6M9.7 15.5h4.6"/></svg>Add to calendar</button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LOCATION · the real palace, crossfading from blue hour to night ============ -->
+  <section class="sec sec--venue" id="venue" aria-labelledby="venue-title">
+    <div class="venue-bg" aria-hidden="true"><img src="assets/palace/blue-hour-blur.webp" alt=""></div>
+    <div class="wrap">
+      <header class="head">
+        <p class="label" data-rise>Location</p>
+        <h2 class="title"><span class="ink">The venue</span></h2>
+      </header>
+      <div class="venue-frame arch" id="venueFrame">
+        <img class="venue-slide" src="assets/palace/blue-hour.webp" alt="Umaid Palace glowing at blue hour" width="1000" height="1250" loading="lazy">
+        <img class="venue-slide" src="assets/palace/sunset.webp" alt="Umaid Palace reflected in its long pool at sunset" width="1000" height="1250" loading="lazy">
+        <img class="venue-slide" src="assets/palace/evening.webp" alt="Umaid Palace lit up in the evening, with its fountain channel" width="1000" height="1249" loading="lazy">
+        <img class="venue-slide" src="assets/palace/night-walk.webp" alt="The lit fountain walkway leading to Umaid Palace at night" width="1000" height="1250" loading="lazy">
+      </div>
+      <p class="venue__name" id="venue-title" data-rise>Umaid Palace</p>
+      <p class="venue__place" data-rise>Kalakho, Dausa, Rajasthan 303304</p>
+      <div class="venue__facts" data-rise>
+        <span>65 km from Jaipur</span><span>200 km from Delhi</span><span>Jaipur exit, Delhi–Mumbai Expressway</span>
+      </div>
+      <a class="btn btn--gold btn--shine" id="mapsLink" href="#" target="_blank" rel="noopener" data-rise>Open in Google Maps</a>
+      <p class="venue__credit">Palace photographs: Umaid Palace</p>
+    </div>
+  </section>
+
+  <!-- ============ TWO FAMILIES · dusk rose, two lines that meet ============ -->
+  <section class="sec sec--families" id="families" aria-labelledby="families-title">
+    <div class="wrap">
+      <div class="fam-card" id="famCard">
+        <img class="fam-card__poster" src="assets/img/fam-a.webp" alt="Two lit brass diyas sharing their flame with a third, beside a sacred knot of red and ivory silk" width="800" height="1071" loading="lazy">
+        <video class="fam-card__video" id="vFam" data-src="assets/video/v-fam.mp4" data-once playsinline preload="none" aria-hidden="true"></video>
+      </div>
+      <h2 class="title fam-title" id="families-title"><span class="ink no-write" id="famA">Two families.</span><span class="ink no-write" id="famB">One beautiful beginning</span></h2>
+      <p class="sub" data-rise>The love that raised us.<br>The blessings that bring us together.</p>
+    </div>
+  </section>
+
+  <!-- ============ RSVP · indigo + lantern sky ============ -->
+  <section class="sec sec--rsvp" id="rsvp" aria-labelledby="rsvp-title">
+    <div class="wrap">
+      <header class="head">
+        <p class="label" data-rise>RSVP</p>
+        <h2 class="title" id="rsvp-title"><span class="ink">Will you join us?</span></h2>
+      </header>
+      <form class="form" id="rsvpForm" novalidate>
+        <label class="field" data-rise><span class="field__label">Your name(s)</span>
+          <input name="names" type="text" autocomplete="name" maxlength="120" required placeholder="e.g. Ananya &amp; Rohan"></label>
+        <fieldset class="field field--choice" data-rise><legend class="field__label">Will you be there?</legend>
+          <label class="pill"><input type="radio" name="attending" value="yes" checked><span>Yes, joyfully</span></label>
+          <label class="pill"><input type="radio" name="attending" value="no"><span>Sending love from afar</span></label>
+        </fieldset>
+        <div class="field field--guests" id="guestsField" data-rise><span class="field__label" id="guestsLabel">How many of you?</span>
+          <div class="stepper" role="group" aria-labelledby="guestsLabel">
+            <button type="button" data-step="-1" aria-label="One fewer">−</button>
+            <output id="guestsOut" aria-live="polite">2</output>
+            <button type="button" data-step="1" aria-label="One more">+</button>
+          </div>
+          <input type="hidden" name="guests" value="2">
+        </div>
+        <label class="field" data-rise><span class="field__label">A little wish for us</span>
+          <textarea name="wish" rows="3" maxlength="280" placeholder="Write a little wish for Preetika &amp; Himanshu…"></textarea></label>
+        <button class="btn btn--gold btn--block btn--shine" type="submit" data-rise>Send with love</button>
+        <p class="form__status" id="rsvpStatus" role="status" aria-live="polite"></p>
+      </form>
+      <div class="thanks" id="rsvpThanks" hidden tabindex="-1">
+        <p class="title"><span class="ink">Thank you</span></p>
+        <p class="sub" id="rsvpThanksText">Your reply is on its way to us.</p>
+        <button class="btn btn--ghost" id="rsvpAgain" type="button">Send another reply</button>
+      </div>
+
+      <div class="wishes">
+        <h3 class="title title--sm"><span class="ink">Little wishes</span></h3>
+        <p class="sub" data-rise>Every wish becomes a lantern.</p>
+        <div class="wishes__sky" id="wishSky" data-rise>
+          <img class="wishes__poster" src="assets/img/rs1.webp" alt="" width="1080" height="1910" loading="lazy">
+          <video class="wishes__video" data-src="assets/video/v-rs-loop.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
+          <div class="wishes__layer" id="wishLayer"></div>
+          <p class="wishes__empty" id="wishEmpty">Send a little wish and watch it float up here</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer" id="footer">
+    <div class="footer__photo" aria-hidden="true"><img id="footerPhoto" src="assets/photos/closing.webp" alt="" width="1000" height="1333" loading="lazy"></div>
+    <div class="footer__content">
+      <img class="footer__mono" id="footerMono" src="assets/img/monogram.webp" alt="P and H monogram" width="640" height="514" loading="lazy">
+      <p class="title footer__names"><span class="ink">Preetika &amp; Himanshu</span></p>
+      <p class="label" data-rise>With love · Umaid Palace, Dausa</p>
+      <button class="btn btn--ghost" id="shareBtn" type="button" data-rise>Share this invitation</button>
+      <p class="footer__toast" id="shareToast" role="status" aria-live="polite"></p>
+    </div>
+  </footer>
+</main>
+
+<button class="sound" id="soundBtn" type="button" aria-pressed="true" aria-label="Mute sound" hidden>
+  <svg class="sound__on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+  <svg class="sound__off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+</button>
+</body>
+</html>
