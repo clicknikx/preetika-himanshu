@@ -10,6 +10,14 @@ const buzz = (pattern) => {
   try { navigator.vibrate(pattern); } catch { /* ignore */ }
 };
 
+// ---------- looping decorations (spinning rays, floating envelopes…) rest while their section is off screen ----------
+export function initOffscreenPause() {
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) e.target.classList.toggle('is-offscreen', !e.isIntersecting);
+  }, { rootMargin: '10% 0px' });
+  $$('main > section, main > footer').forEach((s) => io.observe(s));
+}
+
 // ---------- videos load only when near, play only while visible ----------
 export function initLazyVideos() {
   const load = new IntersectionObserver((entries) => {
@@ -33,17 +41,23 @@ export function initLazyVideos() {
 
 // ---------- moments of treasure: a photo story in one simple arch ----------
 // Each photo sits in the arch; its blurred twin tints the whole screen behind it.
+// figure (slides up) > inner (slides down by the same amount) > img: together they make a wipe the GPU can do alone.
 export function initStory(photos) {
   const stage = $('#storyStage'), bg = $('#storyBg');
   photos.forEach((p, i) => {
     const fig = document.createElement('figure');
     fig.className = 'story__photo';
+    const inner = document.createElement('div');
+    inner.className = 'story__inner';
     const img = new Image();
     img.src = p.src;
     img.alt = p.alt || `Preetika and Himanshu, photo ${i + 1}`;
     img.decoding = 'async';
     if (p.position) img.style.objectPosition = p.position;
-    fig.append(img);
+    // decode ahead of time so a photo never stalls the scroll the first time it slides in
+    if (img.decode) img.decode().catch(() => {});
+    inner.append(img);
+    fig.append(inner);
     stage.append(fig);
     const b = new Image();
     b.src = p.blur || p.src;
@@ -55,58 +69,280 @@ export function initStory(photos) {
 }
 
 // ---------- a little secret: tap the wax seal, the envelope opens ----------
-export function initEnvelopes() {
-  const envs = $$('.env');
-  const sparkle = $('#sparkle');
-  const reveal = $('#dateReveal');
-  let opened = 0, done = false;
+// ---------- a tiny Web Audio kit for the envelope: a wax crack, a paper slide and the sparkle chime ----------
+// The audio context starts inside the tap itself, so phones also allow the sounds that follow it.
+const sfx = (() => {
+  let ctx = null, chimeData = null, chimeBuf = null;
+  const live = () => {
+    if (!sound.enabled) return null;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    } catch { return null; }
+  };
+  function noise(dur, { type = 'bandpass', freq = 1800, q = .8, gain = .4, attack = .003, curve = 3 } = {}) {
+    const c = live();
+    if (!c) return;
+    const len = Math.floor(c.sampleRate * dur), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, curve);
+    const src = c.createBufferSource(), filter = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = buf; filter.type = type; filter.frequency.value = freq; filter.Q.value = q;
+    g.gain.setValueAtTime(0, c.currentTime);
+    g.gain.linearRampToValueAtTime(gain, c.currentTime + attack);
+    src.connect(filter).connect(g).connect(c.destination);
+    src.start();
+  }
+  return {
+    prime(url) { if (!chimeData) chimeData = fetch(url).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null); },
+    unlock() {
+      const c = live();
+      if (!c || !chimeData || chimeBuf) return;
+      chimeData.then((ab) => { if (ab) c.decodeAudioData(ab.slice(0), (b) => { chimeBuf = b; }, () => {}); });
+    },
+    crack() { noise(.06, { freq: 2600, q: 1, gain: .5, curve: 4 }); setTimeout(() => noise(.14, { freq: 850, q: .7, gain: .22 }), 40); },
+    slide() { noise(.8, { type: 'lowpass', freq: 1300, q: .3, gain: .08, attack: .3, curve: 1.4 }); },
+    chime() {
+      const c = live();
+      if (!c || !chimeBuf) return false;
+      const src = c.createBufferSource(), g = c.createGain();
+      src.buffer = chimeBuf; g.gain.value = .9;
+      src.connect(g).connect(c.destination);
+      src.start();
+      return true;
+    },
+  };
+})();
 
-  function celebrate() {
-    if (done) return;
-    done = true;
-    const gsap = G();
-    const box = $('#envelopes').getBoundingClientRect();
-    petalBurst({ x: box.left + box.width / 2, y: box.top + box.height / 2, count: 50 });
-    sparkle.currentTime = 0;
-    if (gsap) gsap.set(sparkle, { opacity: 1 });
-    else sparkle.style.opacity = '1';
-    playWithSound(sparkle);
-    sparkle.addEventListener('ended', () => { if (gsap) gsap.to(sparkle, { opacity: 0, duration: .4 }); else sparkle.style.opacity = '0'; }, { once: true });
-    buzz([12, 40, 18]);
-    const items = reveal.children;
-    if (gsap) {
-      gsap.timeline({ delay: .5 })
-        .fromTo(items[0], { y: 20, opacity: 0, letterSpacing: '.8em' }, { y: 0, opacity: 1, letterSpacing: '.3em', duration: 1, ease: 'power3.out' })
-        .fromTo(items[1], { scale: .3, opacity: 0, filter: 'blur(12px)' }, { scale: 1, opacity: 1, filter: 'blur(0px)', duration: 1.1, ease: 'back.out(1.8)' }, '-=.5')
-        .fromTo(items[2], { clipPath: 'inset(0% 100% 0% 0%)', opacity: 1 }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'power2.out' }, '-=.4');
-    } else [...items].forEach((el) => { el.style.opacity = '1'; });
+// ---------- a little secret: one wax-sealed envelope holds the date ----------
+// Until the seal is broken the page ends with this section: the rest of <main> is clipped away (its layout is
+// untouched, so every scroll trigger stays measured), so nobody can scroll past. Trying to scroll on makes the
+// envelope nudge. Guests who opened it before on this device, or who arrive by a link to a later section, are
+// never held. A tap cracks the seal, swings the flap open, slides the card out and lets the envelope fall away.
+export function initSecret() {
+  const sec = $('#secret');
+  if (!sec) return;
+  const main = sec.closest('main');
+  const env = $('#envelope'), tap = $('#envTap'), hint = $('#secretHint'), hintText = $('#secretHintText');
+  const flap = $('#envFlap'), card = $('#saveCard'), seal = $('#envSeal'), whole = $('.seal__whole', seal);
+  const head = $('#secretHead'), ink = $('#secretInk'), sub = $('#secretSub'), next = $('#secretNext');
+  const sparkle = $('#sparkle'), live = $('#dateReveal');
+  const KEY = 'ph-date-open';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let state = 'sealed', failsafe = 0;
+
+  let seen = false;
+  try { seen = localStorage.getItem(KEY) === '1'; } catch { /* storage blocked: treat as a first visit */ }
+  const deep = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  const deepBelow = Boolean(deep && !sec.contains(deep) && (sec.compareDocumentPosition(deep) & Node.DOCUMENT_POSITION_FOLLOWING));
+  let gated = Boolean(main) && !seen && !deepBelow;
+  const ac = new AbortController();
+  const on = (target, type, fn, opts = {}) => target.addEventListener(type, fn, { ...opts, signal: ac.signal });
+
+  // ----- the gate: the page ends at the bottom of this section -----
+  let ro = null;
+  function fitGate() {
+    if (gated) main.style.height = `${Math.ceil(sec.getBoundingClientRect().bottom - main.getBoundingClientRect().top)}px`;
+  }
+  function ungate() {
+    if (!gated) return;
+    gated = false;
+    ac.abort();
+    if (ro) ro.disconnect();
+    main.classList.remove('is-gated');
+    main.style.height = '';
+  }
+  if (gated) {
+    main.classList.add('is-gated');
+    fitGate();
+    // anything above changing height (fonts, images, the pinned photo story) moves where the page must end
+    ro = new ResizeObserver(fitGate);
+    for (let el = main.firstElementChild; el; el = el.nextElementSibling) { ro.observe(el); if (el === sec) break; }
+    on(window, 'load', fitGate);
+    window.ScrollTrigger?.addEventListener('refresh', fitGate);
+
+    // scrolling on at the end: the envelope nudges, and the hint says what to do
+    let last = 0, count = 0, touchY = null;
+    const atEnd = () => scrollY + innerHeight >= document.documentElement.scrollHeight - 6;
+    const tryNudge = () => { if (state === 'sealed' && atEnd()) nudge(); };
+    function nudge() {
+      const now = performance.now();
+      if (now - last < 900) return;
+      last = now;
+      if (++count === 2) hintText.textContent = 'Open the envelope to continue';
+      buzz(12);
+      const gsap = G();
+      if (!gsap || reduce) return;
+      gsap.timeline()
+        .to(env, { rotate: -2.6, duration: .08, ease: 'power1.out' })
+        .to(env, { rotate: 2.2, duration: .1, ease: 'power1.inOut' })
+        .to(env, { rotate: -1.2, duration: .1, ease: 'power1.inOut' })
+        .to(env, { rotate: 0, duration: .3, ease: 'power2.out' })
+        .fromTo(hint, { scale: 1 }, { scale: 1.08, duration: .18, ease: 'power2.out', yoyo: true, repeat: 1 }, 0);
+    }
+    on(window, 'wheel', (e) => { if (e.deltaY > 0) tryNudge(); }, { passive: true });
+    on(window, 'touchstart', (e) => { touchY = e.touches[0] ? e.touches[0].clientY : null; }, { passive: true });
+    on(window, 'touchmove', (e) => {
+      const y = e.touches[0] ? e.touches[0].clientY : null;
+      if (touchY !== null && y !== null && touchY - y > 28) { touchY = null; tryNudge(); }
+    }, { passive: true });
+    on(window, 'keydown', (e) => { if (['ArrowDown', 'PageDown', 'End', ' '].includes(e.key) && (e.target === document.body || e.target === document.documentElement)) tryNudge(); });
   }
 
-  envs.forEach((env) => {
-    env.addEventListener('click', () => {
-      if (env.dataset.open) return;
-      env.dataset.open = '1';
-      env.setAttribute('aria-label', `${$('.env__lbl', env).textContent}: ${$('.env__num', env).textContent}`);
-      const r = env.getBoundingClientRect();
-      sparkBurst(r.left + r.width / 2, r.top + r.height * .66, 22);
-      buzz(10);
-      const gsap = G();
-      const seal = $('.env__seal', env), flap = $('.env__flap', env), card = $('.env__card', env), num = $('.env__num', env);
-      if (gsap) {
-        gsap.timeline()
-          .to(seal, { scale: 1.3, duration: .14, ease: 'power1.out' })
-          .to(seal, { scale: 0, rotate: 120, opacity: 0, duration: .32, ease: 'back.in(2)' })
-          .to(flap, { rotateX: 180, duration: .55, ease: 'power2.inOut' }, '-=.08')
-          .set(flap, { zIndex: 0 })
-          .to(card, { yPercent: -64, duration: .75, ease: 'back.out(1.7)' })
-          .from(num, { scale: .3, opacity: 0, duration: .5, ease: 'back.out(3)' }, '-=.45');
-      } else {
-        seal.style.opacity = '0'; flap.style.zIndex = '0'; card.style.transform = 'translateY(-64%)';
-      }
-      opened++;
-      if (opened === envs.length) setTimeout(celebrate, 1100);
+  // fetch the sparkle and its chime while the guest is still on their way down
+  const near = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    near.disconnect();
+    sparkle.preload = 'auto';
+    sfx.prime('assets/audio/chime.m4a');
+  }, { rootMargin: '120% 0px' });
+  near.observe(sec);
+
+  // the counter columns for the day: each digit spins up to its value
+  if (G() && !reduce) {
+    $$('.odo__strip', card).forEach((strip, i) => {
+      const target = Number(strip.textContent.trim()) || 0, seq = [];
+      for (let turn = 0; turn <= i; turn++) for (let d = 0; d < 10; d++) seq.push(d);
+      for (let d = 0; d <= target; d++) seq.push(d);
+      strip.innerHTML = seq.map((d) => `<span>${d}</span>`).join('');
+      strip.style.setProperty('--n', seq.length);
     });
-  });
+  }
+
+  // ----- the seal gives a little under the thumb -----
+  const press = (down) => {
+    const gsap = G();
+    if (state !== 'sealed' || !gsap || reduce) return;
+    gsap.to(whole, { scale: down ? .92 : 1, duration: down ? .12 : .4, ease: down ? 'power2.out' : 'back.out(3)', overwrite: true });
+  };
+  tap.addEventListener('pointerdown', () => press(true));
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => tap.addEventListener(t, () => press(false)));
+  tap.addEventListener('click', open);
+  hint.addEventListener('click', open);
+
+  function open() {
+    if (state !== 'sealed') return;
+    state = 'opening';
+    tap.disabled = true;
+    hint.disabled = true;
+    sfx.unlock();
+    failsafe = setTimeout(finish, 7000); // whatever happens, the rest of the invitation is never held back
+    const gsap = G();
+    if (!gsap || reduce) { plain(); return; }
+    try { cinematic(gsap); } catch (err) { console.error(err); plain(); }
+  }
+
+  function plain() {
+    sec.classList.add('is-plain');
+    if (!reduce) celebrate();
+    finish();
+  }
+
+  function celebrate() {
+    const r = card.getBoundingClientRect();
+    petalBurst({ x: r.left + r.width / 2, y: r.top + r.height * .45, count: 48 });
+    const gsap = G();
+    sparkle.muted = true;
+    sparkle.currentTime = 0;
+    if (gsap) gsap.set(sparkle, { opacity: 1 }); else sparkle.style.opacity = '1';
+    const p = sparkle.play();
+    if (p) p.catch(() => {});
+    sparkle.addEventListener('ended', () => { if (gsap) gsap.to(sparkle, { opacity: 0, duration: .5 }); else sparkle.style.opacity = '0'; }, { once: true });
+    if (!sfx.chime() && sound.enabled) { sparkle.muted = false; } // chime not ready: let the video's own track (if any) try
+    buzz([12, 40, 18]);
+  }
+
+  function retitle() {
+    ink.textContent = 'The secret is out';
+    sub.textContent = 'We can’t wait to celebrate with you';
+  }
+
+  function finish() {
+    if (state === 'open') return;
+    state = 'open';
+    clearTimeout(failsafe);
+    sec.classList.add('is-open');
+    if (ink.textContent !== 'The secret is out') retitle();
+    live.textContent = 'Our wedding date: Sunday, 31 January 2027, at Umaid Palace, Dausa.';
+    try { localStorage.setItem(KEY, '1'); } catch { /* ignore */ }
+    ungate();
+  }
+
+  // the date writes itself onto the card once it has landed
+  function writeDate(gsap) {
+    const q = (sel) => $(sel, card);
+    const strips = $$('.odo__strip', card);
+    // each counter column is as wide as its final digit, so "31" sits naturally once it stops
+    strips.forEach((strip) => {
+      const lastDigit = strip.lastElementChild, size = parseFloat(getComputedStyle(strip).fontSize);
+      if (lastDigit && size) strip.parentElement.style.width = `${(lastDigit.offsetWidth / size).toFixed(3)}em`;
+    });
+    const tl = gsap.timeline();
+    tl.fromTo(q('.savecard__rule'), { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: .8, ease: 'power2.out' }, 0)
+      .fromTo(q('.savecard__row'), { opacity: 0 }, { opacity: 1, duration: .35 }, .05)
+      .fromTo($$('.savecard__bar', card), { scaleY: 0 }, { scaleY: 1, duration: .7, ease: 'power2.out', stagger: .08 }, .1)
+      .fromTo(q('.savecard__side--l'), { x: -16, opacity: 0 }, { x: 0, opacity: 1, duration: .8, ease: 'power3.out' }, .3)
+      .fromTo(q('.savecard__side--r'), { x: 16, opacity: 0 }, { x: 0, opacity: 1, duration: .8, ease: 'power3.out' }, .3);
+    strips.forEach((strip, i) => {
+      const n = strip.children.length;
+      tl.fromTo(strip, { y: 0, yPercent: 0 }, { yPercent: (-100 * (n - 1)) / n, duration: 1.25 + i * .45, ease: 'power3.out' }, .05);
+    });
+    tl.add(() => buzz(16), 1.7)
+      .fromTo(q('.savecard__year'), { opacity: 0, letterSpacing: '.8em' }, { opacity: 1, letterSpacing: '.34em', duration: 1.1, ease: 'power3.out' }, .9)
+      .fromTo(q('.savecard__line'), { opacity: 1, clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'power2.out' }, 1.3)
+      .fromTo(q('.savecard__place'), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .8, ease: 'power2.out' }, 1.9)
+      .fromTo(q('.savecard__sheen'), { opacity: 1, xPercent: -60 }, { xPercent: 60, duration: 1.4, ease: 'power2.inOut' }, 1.7)
+      .to(q('.savecard__sheen'), { opacity: 0, duration: .3 }, 2.9);
+    return tl;
+  }
+
+  function cinematic(gsap) {
+    const [halfA, halfB] = $$('.seal__half', seal);
+    const parts = $$('.envelope__halo, .envelope__back, .envelope__inside, .envelope__glow, .envelope__flap, .envelope__pocket, .envelope__shadow', env);
+    const glow = $('.envelope__glow', env), shadow = $('.envelope__shadow', env);
+    const dim = $('.envelope__flap-dim', flap), indim = $('.envelope__flap-indim', flap);
+    const sr = seal.getBoundingClientRect();
+    const fall = env.offsetHeight * 1.2, half = 1.05 / 2;
+    gsap.killTweensOf([whole, env, hint]);
+    gsap.set(env, { rotate: 0 });
+    gsap.set(flap, { transformPerspective: 1100 }); // a fixed camera depth; tweening it from none would stretch the flap
+    gsap.timeline()
+      // 1 · the seal gives under the thumb, cracks in two and falls away
+      .to(whole, { scale: .86, duration: .1, ease: 'power2.in' })
+      .add(() => { sparkBurst(sr.left + sr.width / 2, sr.top + sr.height / 2, 30); sfx.crack(); buzz([14, 30, 10]); })
+      .set(whole, { opacity: 0 })
+      .set([halfA, halfB], { opacity: 1 })
+      .set($$('.seal__ring', seal), { opacity: 0, animation: 'none' })
+      .to(halfA, { xPercent: -55, yPercent: 150, rotate: -42, duration: 1, ease: 'power2.in' }, '<')
+      .to(halfB, { xPercent: 65, yPercent: 135, rotate: 54, duration: 1, ease: 'power2.in' }, '<')
+      .to([halfA, halfB], { opacity: 0, duration: .35, ease: 'power1.in' }, '<.65')
+      .to([hint, head], { opacity: 0, duration: .45, ease: 'power1.out' }, .1)
+      // 2 · the flap swings open towards us: its paper darkens as it turns from the light, the liner brightens as it comes round
+      .to(shadow, { opacity: 0, duration: .3 }, .2)
+      .to(flap, { rotateX: 180, duration: 1.05, ease: 'power2.inOut' }, .22)
+      .to(dim, { opacity: .3, duration: half, ease: 'power1.in' }, .22)
+      .set(flap, { zIndex: 2 }, .22 + half)
+      .fromTo(indim, { opacity: .6 }, { opacity: 0, duration: half, ease: 'power1.out', immediateRender: false }, .22 + half)
+      .to(glow, { opacity: 1, duration: .9, ease: 'power1.out' }, .55)
+      // 3 · the card slides up out of the pocket
+      .add(() => sfx.slide(), 1.05)
+      .to(card, { yPercent: -59.3, duration: 1.05, ease: 'power3.inOut' }, 1.05)
+      // 4 · the envelope falls away beneath the card, and the card comes forward to the centre
+      .to(parts, { y: fall, duration: 1, ease: 'power2.in' }, 2)
+      .to(parts, { opacity: 0, duration: .55, ease: 'power1.in' }, 2.45)
+      .set(card, { zIndex: 8 }, 2.62)
+      .to(card, { yPercent: 0, scale: 1, duration: 1.05, ease: 'power3.inOut' }, 2.35)
+      .add(celebrate, 2.85)
+      .add(writeDate(gsap), 3)
+      // 5 · the heading turns, the page is released, and a cue invites the guest on
+      .add(retitle, 3.15)
+      .set(head, { opacity: 1 }, 3.15)
+      .fromTo(ink, { clipPath: 'inset(0% 100% 0% 0%)', y: 10 }, { clipPath: 'inset(0% 0% 0% 0%)', y: 0, duration: 1.6, ease: 'power2.out', immediateRender: false }, 3.15)
+      .fromTo(sub, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .9, ease: 'power2.out', immediateRender: false }, 3.6)
+      .add(finish, 3.3)
+      .add(() => gsap.set(card, { clearProps: 'transform' }), 3.45)
+      .to(next, { opacity: 1, duration: .8 }, 5.8);
+  }
 }
 
 // ---------- countdown to forever: a gold astrolabe ----------
@@ -133,14 +369,16 @@ export function initCountdown(targetISO) {
 
   const target = new Date(targetISO).getTime();
   const els = { d: $('#cdDays'), h: $('#cdHours'), m: $('#cdMins'), s: $('#cdSecs') };
-  const note = $('#cdNote'), hand = $('#astroHand'), ring = $('#astroSec');
+  const note = $('#cdNote'), hand = $('#astroHand'), ring = $('#astroSec'), section = $('#countdown');
   let counted = false, handDeg = null, lastSec = null;
 
+  // the cards flip only while the countdown is on screen; elsewhere the numbers just change quietly,
+  // so the clock costs nothing while the guest is looking at other sections
   const flip = (el, v) => {
     if (el.textContent === v) return;
     el.textContent = v;
     const gsap = G();
-    if (gsap) gsap.fromTo(el, { rotateX: -90, opacity: 0, transformPerspective: 400 }, { rotateX: 0, opacity: 1, duration: .55, ease: 'back.out(1.8)' });
+    if (gsap && !section.classList.contains('is-offscreen')) gsap.fromTo(el, { rotateX: -90, opacity: 0, transformPerspective: 400 }, { rotateX: 0, opacity: 1, duration: .55, ease: 'back.out(1.8)' });
   };
   const parts = () => {
     let ms = Math.max(0, target - Date.now());
@@ -171,7 +409,7 @@ export function initCountdown(targetISO) {
     const days = parts().d, gsap = G();
     if (!gsap) { counted = true; els.d.textContent = String(days); return; }
     const o = { v: 0 };
-    gsap.to(o, { v: days, duration: 2.6, ease: 'power3.out', delay: .6, onUpdate: () => { els.d.textContent = String(Math.round(o.v)); }, onComplete: () => { counted = true; } });
+    gsap.to(o, { v: days, duration: 2.6, ease: 'power3.out', delay: .6, onUpdate: () => { const s = String(Math.round(o.v)); if (els.d.textContent !== s) els.d.textContent = s; }, onComplete: () => { counted = true; } });
   }, { threshold: .4 }).observe($('#astro'));
   els.d.textContent = '0';
   if (tick()) { const id = setInterval(() => { if (!tick()) clearInterval(id); }, 1000); }

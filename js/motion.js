@@ -1,4 +1,6 @@
 // All scroll motion: Lenis smooth scrolling + GSAP ScrollTrigger. Every section has its own choreography.
+// Speed rules: what moves every frame is transform or opacity (the GPU does those without repainting),
+// clip-path is kept to single lines of text, and nothing animates a CSS filter.
 import { petalBurst, sparkBurst } from './fx.js';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13,17 +15,33 @@ export function initMotion() {
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
   const center = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r }; };
-  const write = { clipPath: 'inset(0% 0% 0% 0%)', filter: 'blur(0px)', y: 0 };
-  const unwritten = { clipPath: 'inset(0% 100% 0% 0%)', filter: 'blur(6px)', y: 10 };
+  const write = { clipPath: 'inset(0% 0% 0% 0%)', y: 0 };
+  const unwritten = { clipPath: 'inset(0% 100% 0% 0%)', y: 10 };
+  // A reveal tied to the scroll position rather than a clock: it moves with the guest's finger and is complete
+  // a moment after the element enters the screen, so nothing can be scrolled past before it has appeared.
+  const scrubIn = (targets, from, to, trigger, start, end) =>
+    gsap.fromTo(targets, from, { ...to, ease: 'none', scrollTrigger: { trigger, start, end, scrub: .4 } });
 
-  // ---------- smooth scroll (touch stays native, so phones feel normal) ----------
+  // ---------- smooth wheel scrolling for mouse and trackpad ----------
+  // Phones keep their own native scrolling (already smooth), which also spares them a second scroll
+  // handler on every frame. The address bar sliding in and out never re-measures the page.
+  ScrollTrigger.config({ ignoreMobileResize: true });
   let lenis = null;
-  if (Lenis) {
+  if (Lenis && matchMedia('(hover: hover) and (pointer: fine)').matches) {
     lenis = new Lenis({ duration: 1.1, smoothWheel: true });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((t) => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
     lenis.stop();
+  }
+  // a gentle scripted glide for phones; the guest's own touch takes over at once
+  function glideTo(y, duration) {
+    const proxy = { y: scrollY };
+    const off = () => { removeEventListener('touchstart', stop); removeEventListener('wheel', stop); };
+    const tween = gsap.to(proxy, { y, duration, ease: 'power3.inOut', onUpdate: () => scrollTo(0, proxy.y), onComplete: off });
+    function stop() { tween.kill(); off(); }
+    addEventListener('touchstart', stop, { passive: true });
+    addEventListener('wheel', stop, { passive: true });
   }
 
   // Section choreography is created AFTER the two pinned scenes (opening, gallery), so every trigger
@@ -35,32 +53,47 @@ export function initMotion() {
     .forEach((el) => gsap.fromTo(el, unwritten, { ...write, duration: 2, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 86%' } }));
   $$('[data-rise]').forEach((el) => gsap.from(el, { y: 40, opacity: 0, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
 
-  // ---------- INVITATION: Ganesha's rays open, the gold arch is drawn, every line is inked in ----------
-  gsap.timeline({ scrollTrigger: { trigger: '#blessing', start: 'top 82%' } })
-    .from('.blessing__rays', { scale: 0, opacity: 0, duration: 1.6, ease: 'power3.out' })
-    .from('.blessing__ganesha', { scale: .4, rotate: -20, opacity: 0, duration: 1.3, ease: 'back.out(1.8)' }, '<.1')
-    .fromTo('.blessing .mantra', { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'power2.out' }, '-=.6');
+  // ---------- INVITATION: Ganesha's rays open, the gold arch is drawn, every line is inked in, all with the scroll ----------
+  scrubIn('.blessing__rays', { scale: .3, opacity: 0 }, { scale: 1, opacity: 1 }, '#blessing', 'top 100%', 'top 60%');
+  scrubIn('.blessing__ganesha', { scale: .55, rotate: -14, opacity: 0 }, { scale: 1, rotate: 0, opacity: 1 }, '#blessing', 'top 100%', 'top 76%');
+  scrubIn('.blessing .mantra', { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)' }, '.blessing .mantra', 'top 100%', 'top 84%');
   const card = $('#inviteCard');
-  const inks = (sel) => card.querySelectorAll(sel);
-  gsap.timeline({ scrollTrigger: { trigger: card, start: 'top 78%' } })
-    .from(card, { opacity: 0, y: 50, duration: .9, ease: 'power2.out' })
-    .fromTo(inks('.draw'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.4, ease: 'power2.inOut' }, '<.2')
-    .fromTo(inks('.invite__lead'), { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'power2.out' }, '<.6')
-    .fromTo(inks('.invite__names .ink'), unwritten, { ...write, duration: 1.5, stagger: .55, ease: 'power2.inOut' }, '-=.3')
-    .from(inks('.invite__names .amp'), { scale: 0, opacity: 0, duration: .7, ease: 'back.out(3)' }, '<.6')
-    .from(inks('.divider'), { scaleX: 0, opacity: 0, duration: .9, ease: 'power3.out' }, '-=.2')
-    .fromTo(inks('.label, .invite__family, .invite__note'), { clipPath: 'inset(0% 100% 0% 0%)', opacity: 0 }, { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, duration: .9, stagger: .28, ease: 'power2.out' }, '-=.3');
+  scrubIn(card, { opacity: 0, y: 60 }, { opacity: 1, y: 0 }, card, 'top 100%', 'top 84%');
+  // The gold arch keeps one line width however the card stretches (non-scaling-stroke), and such lines measure
+  // their dashes in screen pixels, so each line's on-screen length is measured for the drawing effect.
+  const outline = card.querySelector('.invite__outline'), lines = [...outline.querySelectorAll('.draw')];
+  const measureLines = () => {
+    const m = outline.getScreenCTM(), sx = m ? m.a : 1, sy = m ? m.d : 1;
+    lines.forEach((p) => {
+      const total = p.getTotalLength();
+      let len = 0, prev = null;
+      for (let i = 0; i <= 80; i++) {
+        const pt = p.getPointAtLength((total * i) / 80), x = pt.x * sx, y = pt.y * sy;
+        if (prev) len += Math.hypot(x - prev.x, y - prev.y);
+        prev = { x, y };
+      }
+      p.dataset.len = Math.ceil(len) + 8;
+      p.style.strokeDasharray = `${p.dataset.len} ${p.dataset.len}`;
+    });
+  };
+  measureLines();
+  gsap.fromTo(lines, { strokeDashoffset: (i, el) => +el.dataset.len }, { strokeDashoffset: 0, ease: 'none',
+    scrollTrigger: { trigger: card, start: 'top 92%', end: 'center 66%', scrub: .4, invalidateOnRefresh: true, onRefreshInit: measureLines } });
+  card.querySelectorAll('.invite__names .ink').forEach((el) => scrubIn(el, unwritten, write, el, 'top 98%', 'top 78%'));
+  card.querySelectorAll('.invite__lead, .invite__names .amp, .divider, .label, .invite__family, .invite__note')
+    .forEach((el) => scrubIn(el, { opacity: 0, y: 26 }, { opacity: 1, y: 0 }, el, 'top 100%', 'top 86%'));
   gsap.fromTo('.mandala', { scale: .8 }, { scale: 1.15, ease: 'none', scrollTrigger: { trigger: '.sec--invite', start: 'top bottom', end: 'bottom top', scrub: true } });
 
-  // ---------- SECRET: envelopes tumble in ----------
-  gsap.from('.env', { y: -110, rotate: (i) => [-14, 6, 16][i] || 0, opacity: 0, duration: 1.2, stagger: .2, ease: 'bounce.out', scrollTrigger: { trigger: '#envelopes', start: 'top 82%' } });
+  // ---------- SECRET: the sealed envelope drifts down into the spotlight, then the hint appears ----------
+  gsap.from('#secretStage', { y: 70, scale: .92, opacity: 0, duration: 1.4, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '#secret', start: 'top 72%' } });
+  gsap.from('#secretFoot', { y: 24, opacity: 0, duration: 1, delay: .6, ease: 'power2.out', scrollTrigger: { trigger: '#secret', start: 'top 72%' } });
 
   // ---------- COUNTDOWN: the astrolabe assembles itself ----------
   gsap.timeline({ scrollTrigger: { trigger: '#astro', start: 'top 80%' } })
     .from('#astro', { scale: .6, rotate: -40, opacity: 0, duration: 1.4, ease: 'power3.out' })
     .fromTo('#astro .draw', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2, stagger: .25, ease: 'power2.inOut' }, '<.2')
-    .from('#astroTicks line', { opacity: 0, duration: .25, stagger: .015 }, '<.3')
-    .from('#astroStars path', { scale: 0, transformOrigin: '50% 50%', duration: .5, stagger: .06, ease: 'back.out(3)' }, '<.4')
+    .from('.astro__spin--ticks', { scale: .82, opacity: 0, duration: 1.2, ease: 'power2.out' }, '<.3')
+    .from('.astro__spin--stars', { scale: .5, opacity: 0, duration: 1, ease: 'back.out(2.2)' }, '<.4')
     .from('.astro__center', { scale: .5, opacity: 0, duration: 1, ease: 'back.out(1.8)' }, '<')
     .from('.flip', { y: 50, rotateX: -70, opacity: 0, duration: 1, stagger: .14, ease: 'back.out(1.6)' }, '<.4');
   gsap.fromTo('.count-bg', { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.sec--count', start: 'top bottom', end: 'bottom top', scrub: true } });
@@ -69,13 +102,14 @@ export function initMotion() {
   gsap.from('#datesBanner', { scale: .4, rotate: -8, opacity: 0, duration: 1.2, ease: 'back.out(2.2)', scrollTrigger: { trigger: '#datesBanner', start: 'top 88%' } });
   const rail = { trigger: '#timeline', start: 'top 70%', end: 'bottom 70%', scrub: .6 };
   gsap.to('#timelineFill', { scaleY: 1, ease: 'none', scrollTrigger: rail });
-  gsap.to('#timelineDot', { top: '100%', ease: 'none', scrollTrigger: { ...rail } });
+  // the glowing dot rides down the line (moved with transform, not `top`, so the page never re-lays out)
+  gsap.fromTo('#timelineDot', { y: 0 }, { y: () => $('.timeline__rail').offsetHeight, ease: 'none', scrollTrigger: { ...rail, invalidateOnRefresh: true } });
   $$('.day').forEach((el) => gsap.from(el, { x: -50, opacity: 0, duration: .9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
   $$('.event').forEach((ev) => {
-    gsap.timeline({ scrollTrigger: { trigger: ev, start: 'top 85%' } })
-      .fromTo(ev, { clipPath: 'inset(0% 100% 0% 0% round 24px)' }, { clipPath: 'inset(0% 0% 0% 0% round 24px)', duration: 1.3, ease: 'power3.inOut', clearProps: 'clipPath' })
+    gsap.timeline({ scrollTrigger: { trigger: ev, start: 'top 92%' } })
+      .fromTo(ev, { opacity: 0, y: 70, scale: .95 }, { opacity: 1, y: 0, scale: 1, duration: 1.1, ease: 'power3.out', clearProps: 'transform' })
       .from(ev.querySelector('.event__art'), { scale: 1.3, duration: 1.6, ease: 'power3.out' }, '<')
-      .from(ev.querySelectorAll('.event__name, .event__hi'), { y: 24, opacity: 0, duration: .8, stagger: .1, ease: 'power3.out' }, '-=1')
+      .from(ev.querySelectorAll('.event__name, .event__hi'), { y: 24, opacity: 0, duration: .8, stagger: .1, ease: 'power3.out' }, '-=1.2')
       .from(ev.querySelector('.event__time'), { scale: .4, opacity: 0, duration: .8, ease: 'back.out(2.6)' }, '-=.5')
       .from(ev.querySelectorAll('.event__flow li, .event__dress, .cal-link'), { y: 20, opacity: 0, duration: .7, stagger: .1, ease: 'power2.out' }, '-=.4');
     const art = ev.querySelectorAll('.event__art img, .event__art video');
@@ -94,10 +128,10 @@ export function initMotion() {
     petalBurst({ x, y: r.top + r.height * .3, count: 40, kind: 'rose' });
   } });
 
-  // ---------- VENUE: the real palace rises into its arch, then the facts settle in ----------
-  gsap.timeline({ scrollTrigger: { trigger: '#venueFrame', start: 'top 82%' } })
-    .fromTo('#venueFrame', { clipPath: 'inset(100% 0% 0% 0%)', y: 50 }, { clipPath: 'inset(0% 0% 0% 0%)', y: 0, duration: 1.5, ease: 'power3.inOut', clearProps: 'clipPath' })
-    .from('.venue__facts span', { y: 18, opacity: 0, duration: .6, stagger: .12, ease: 'power2.out' }, '-=.3');
+  // ---------- VENUE: the real palace rises into view in its arch, then the facts settle in ----------
+  gsap.timeline({ scrollTrigger: { trigger: '#venueFrame', start: 'top 88%' } })
+    .fromTo('#venueFrame', { opacity: 0, y: 70, scale: .94 }, { opacity: 1, y: 0, scale: 1, duration: 1.2, ease: 'power3.out', clearProps: 'transform' })
+    .from('.venue__facts span', { y: 18, opacity: 0, duration: .6, stagger: .12, ease: 'power2.out' }, '-=.5');
   gsap.fromTo('.venue-bg img', { scale: 1.15 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.sec--venue', start: 'top bottom', end: 'bottom top', scrub: true } });
 
   // ---------- FAMILIES: the flames card glows in, two lines arrive from either side and meet ----------
@@ -109,32 +143,40 @@ export function initMotion() {
 
   // ---------- FOOTER: the portrait settles, the monogram glows in ----------
   gsap.fromTo('#footerPhoto', { scale: 1.18 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '#footer', start: 'top bottom', end: 'bottom bottom', scrub: true } });
-  gsap.from('#footerMono', { scale: .6, opacity: 0, filter: 'blur(8px)', duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: '#footerMono', start: 'top 90%' } });
+  gsap.from('#footerMono', { scale: .6, opacity: 0, duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: '#footerMono', start: 'top 90%' } });
   }
 
   // ---------- MOMENTS: a pinned photo story. Each photo rises into the arch, the screen takes on its colours ----------
+  // The wipe is two layers moving in opposite directions (the frame slides up, the picture inside slides down by
+  // the same amount), which looks like a reveal from below but is pure GPU movement: no repainting while scrolling.
   function setupStory() {
     const photos = $$('.story__photo'), bgs = $$('#storyBg img'), n = photos.length;
     if (!n) return;
+    const inners = photos.map((p) => p.querySelector('.story__inner'));
+    const imgs = photos.map((p) => p.querySelector('img'));
     const now = $('#storyNow'), bar = $('#storyBar');
-    gsap.set(photos.slice(1), { clipPath: 'inset(100% 0% 0% 0%)' });
+    gsap.set(photos.slice(1), { yPercent: 100 });
+    gsap.set(inners.slice(1), { yPercent: -100 });
     gsap.set(bgs.slice(1), { opacity: 0 });
+    let shown = 1;
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
-        trigger: '#momentsPin', start: 'top top', end: () => `+=${Math.max(1, n - 1) * innerHeight * .85}`,
-        pin: true, scrub: .8, invalidateOnRefresh: true,
+        trigger: '#momentsPin', start: 'top top', end: () => `+=${Math.max(1, n - 1) * innerHeight * .7}`,
+        pin: true, scrub: .4, anticipatePin: 1, invalidateOnRefresh: true,
         onUpdate: (st) => {
-          bar.style.transform = `scaleX(${st.progress})`;
-          now.textContent = String(Math.min(n, Math.floor(st.progress * (n - 1) + .5) + 1)).padStart(2, '0');
+          bar.style.transform = `scale3d(${st.progress.toFixed(4)}, 1, 1)`;
+          const i = Math.min(n, Math.floor(st.progress * (n - 1) + .5) + 1);
+          if (i !== shown) { shown = i; now.textContent = String(i).padStart(2, '0'); }
         },
       },
     });
     for (let i = 1; i < n; i++) {
       const t = i - 1;
-      tl.to(photos[i - 1].querySelector('img'), { scale: 1.1, duration: 1 }, t)
-        .fromTo(photos[i], { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: .75, ease: 'power2.inOut' }, t + .15)
-        .fromTo(photos[i].querySelector('img'), { scale: 1.3, yPercent: 6 }, { scale: 1, yPercent: 0, duration: .85, ease: 'power2.out' }, t + .15)
+      tl.to(imgs[i - 1], { scale: 1.1, duration: 1 }, t)
+        .fromTo(photos[i], { yPercent: 100 }, { yPercent: 0, duration: .75, ease: 'power2.inOut' }, t + .15)
+        .fromTo(inners[i], { yPercent: -100 }, { yPercent: 0, duration: .75, ease: 'power2.inOut' }, t + .15)
+        .fromTo(imgs[i], { scale: 1.3, yPercent: 6 }, { scale: 1, yPercent: 0, duration: .85, ease: 'power2.out' }, t + .15)
         .to(bgs[i], { opacity: 1, duration: .5 }, t + .3);
     }
   }
@@ -149,8 +191,9 @@ export function initMotion() {
         trigger: '#opening', start: 'top top', end: '+=115%', pin: true, scrub: .8,
         // the "Open the invitation" button steps aside as soon as the camera starts moving
         onUpdate: (st) => stage.classList.toggle('is-scrolled', st.progress > .01),
-        onLeave: () => { gsap.set('#opening', { visibility: 'hidden' }); dispatchEvent(new Event('opening:leave')); },
-        onEnterBack: () => { gsap.set('#opening', { visibility: 'visible' }); dispatchEvent(new Event('opening:back')); },
+        // once behind us, the opening is hidden and its loops (name shimmer, rings) rest
+        onLeave: () => { gsap.set('#opening', { visibility: 'hidden' }); $('#opening').classList.add('is-left'); dispatchEvent(new Event('opening:leave')); },
+        onEnterBack: () => { gsap.set('#opening', { visibility: 'visible' }); $('#opening').classList.remove('is-left'); dispatchEvent(new Event('opening:back')); },
       },
     })
       // the camera pushes in; as soon as it is inside the dark of the arch, the photos rise out of the night
@@ -180,7 +223,7 @@ export function initMotion() {
       if (!st) { toMoments(); return; }
       const target = st.end + 2;
       if (lenis) lenis.scrollTo(target, { duration: 2.6, easing: easeInOutCubic, lock: true, force: true });
-      else scrollTo({ top: target, behavior: 'smooth' });
+      else glideTo(target, 2.6);
     },
   };
 }

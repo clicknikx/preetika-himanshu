@@ -76,7 +76,6 @@
             <span>Open the invitation</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </button>
-          <p class="scroll-cue__hint" id="scrollHint" aria-hidden="true">or swipe up</p>
         </div>
       </div>
     </div>
@@ -110,10 +109,10 @@
       </div>
       <div class="invite" id="inviteCard">
         <svg class="invite__outline" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true">
-          <path class="draw" pathLength="1" d="M50 158 H3 V44 A47 41 0 0 1 50 3"/>
-          <path class="draw" pathLength="1" d="M50 158 H97 V44 A47 41 0 0 0 50 3"/>
-          <path class="draw draw--inner" pathLength="1" d="M50 155 H6 V45 A44 38 0 0 1 50 7"/>
-          <path class="draw draw--inner" pathLength="1" d="M50 155 H94 V45 A44 38 0 0 0 50 7"/>
+          <path class="draw" d="M50 158 H3 V44 A47 41 0 0 1 50 3"/>
+          <path class="draw" d="M50 158 H97 V44 A47 41 0 0 0 50 3"/>
+          <path class="draw draw--inner" d="M50 155 H6 V45 A44 38 0 0 1 50 7"/>
+          <path class="draw draw--inner" d="M50 155 H94 V45 A44 38 0 0 0 50 7"/>
         </svg>
         <p class="invite__lead" data-ink>We joyfully invite you to celebrate the wedding of</p>
         <h2 class="invite__names"><span class="ink gold">Himanshu</span><span class="amp gold" data-ink>&amp;</span><span class="ink gold">Preetika</span></h2>
@@ -126,44 +125,64 @@
     </div>
   </section>
 
-  <!-- ============ A LITTLE SECRET · midnight spotlight, wax-sealed envelopes ============ -->
+  <!-- ============ A LITTLE SECRET · one wax-sealed envelope; the invitation waits here until it is opened ============ -->
   <section class="sec sec--secret" id="secret" aria-labelledby="secret-title">
     <div class="spot" aria-hidden="true"></div>
-    <div class="wrap">
-      <header class="head">
-        <h2 class="title" id="secret-title"><span class="ink">A little secret awaits</span></h2>
-        <p class="label" data-rise>A date to remember</p>
-        <p class="sub" data-rise>Tap each envelope to reveal our special date</p>
+    <div class="wrap secret">
+      <header class="head secret__head" id="secretHead">
+        <h2 class="title" id="secret-title"><span class="ink" id="secretInk">A little secret awaits</span></h2>
+        <p class="sub" id="secretSub" data-rise>Our wedding date is sealed inside</p>
       </header>
-      <div class="envelopes" id="envelopes">
-        <button type="button" class="env" aria-label="Open the envelope for the day">
-          <span class="env__back"></span>
-          <span class="env__card"><span class="env__num">31</span><span class="env__lbl">Day</span></span>
-          <span class="env__front"></span>
-          <span class="env__flap"></span>
-          <span class="env__seal" aria-hidden="true">✦</span>
-        </button>
-        <button type="button" class="env" aria-label="Open the envelope for the month">
-          <span class="env__back"></span>
-          <span class="env__card"><span class="env__num">01</span><span class="env__lbl">Month</span></span>
-          <span class="env__front"></span>
-          <span class="env__flap"></span>
-          <span class="env__seal" aria-hidden="true">✦</span>
-        </button>
-        <button type="button" class="env" aria-label="Open the envelope for the year">
-          <span class="env__back"></span>
-          <span class="env__card"><span class="env__num">27</span><span class="env__lbl">Year</span></span>
-          <span class="env__front"></span>
-          <span class="env__flap"></span>
-          <span class="env__seal" aria-hidden="true">✦</span>
-        </button>
+
+      <div class="secret__stage" id="secretStage">
+        <div class="secret__float">
+          <div class="envelope" id="envelope">
+            <div class="envelope__halo" aria-hidden="true"></div>
+            <div class="envelope__back" aria-hidden="true"></div>
+            <div class="envelope__inside" aria-hidden="true"></div>
+            <div class="envelope__glow" aria-hidden="true"></div>
+            <div class="envelope__flap" id="envFlap" aria-hidden="true">
+              <img class="envelope__flap-out" src="assets/img/env-flap.webp" alt="" width="960" height="662" decoding="async">
+              <span class="envelope__flap-dim"></span>
+              <span class="envelope__flap-in"></span>
+              <span class="envelope__flap-indim"></span>
+            </div>
+            <div class="savecard" id="saveCard" aria-hidden="true">
+              <div class="savecard__inner">
+                <p class="savecard__kicker">Save the Date</p>
+                <span class="savecard__rule" data-later></span>
+                <div class="savecard__row" data-later>
+                  <span class="savecard__side savecard__side--l">Sunday</span>
+                  <span class="savecard__bar"></span>
+                  <span class="savecard__day"><span class="odo"><span class="odo__strip">3</span></span><span class="odo"><span class="odo__strip">1</span></span></span>
+                  <span class="savecard__bar"></span>
+                  <span class="savecard__side savecard__side--r">January</span>
+                </div>
+                <p class="savecard__year" data-later>2027</p>
+                <p class="savecard__line" data-later>Our forever begins</p>
+                <p class="savecard__place" data-later>Umaid Palace · Dausa</p>
+              </div>
+              <span class="savecard__sheen"></span>
+            </div>
+            <img class="envelope__pocket" src="assets/img/env-pocket.webp" alt="" width="960" height="958" decoding="async">
+            <img class="envelope__shadow" src="assets/img/env-shadow.webp" alt="" width="960" height="958" decoding="async" aria-hidden="true">
+            <div class="envelope__seal" id="envSeal" aria-hidden="true">
+              <span class="seal__ring"></span><span class="seal__ring"></span>
+              <img class="seal__whole" src="assets/img/env-seal.webp" alt="" width="440" height="440" decoding="async">
+              <span class="seal__half seal__half--a"></span>
+              <span class="seal__half seal__half--b"></span>
+            </div>
+            <button type="button" class="envelope__tap" id="envTap" aria-label="Open the envelope to reveal our wedding date"></button>
+          </div>
+        </div>
         <video class="sparkle" id="sparkle" src="assets/video/v5-sparkle.mp4" playsinline preload="none" aria-hidden="true"></video>
       </div>
-      <div class="date-reveal" id="dateReveal" aria-live="polite">
-        <p class="date-reveal__day">Sunday</p>
-        <p class="date-reveal__date gold">31.01.27</p>
-        <p class="date-reveal__line gold">Our forever begins</p>
+
+      <div class="secret__foot" id="secretFoot">
+        <button type="button" class="secret__hint" id="secretHint"><span class="secret__hint-dot" aria-hidden="true"></span><span id="secretHintText">Tap the seal to open</span></button>
+        <p class="secret__next" id="secretNext" aria-hidden="true">Scroll on</p>
       </div>
+      <p class="sr-only" id="dateReveal" aria-live="polite"></p>
     </div>
   </section>
 
@@ -186,13 +205,15 @@
           <circle cx="200" cy="200" r="190" fill="rgba(14,8,39,.45)"/>
           <circle class="astro__line draw" cx="200" cy="200" r="194" pathLength="1"/>
           <circle class="astro__line astro__line--thin draw" cx="200" cy="200" r="184" pathLength="1"/>
-          <g class="astro__ticks" id="astroTicks"></g>
           <circle class="astro__track" cx="200" cy="200" r="156"/>
           <circle class="astro__sec" id="astroSec" cx="200" cy="200" r="156" pathLength="60" transform="rotate(-90 200 200)"/>
-          <g class="astro__stars" id="astroStars"></g>
           <circle cx="200" cy="200" r="118" fill="url(#gCore)"/>
           <circle class="astro__line astro__line--thin draw" cx="200" cy="200" r="118" pathLength="1"/>
         </svg>
+        <!-- the two turning rings are separate layers, so the phone's GPU spins them without repainting
+             (the spin sits on a plain div: Chrome cannot hand a rotating <svg> element itself to the GPU) -->
+        <div class="astro__spin astro__spin--ticks" aria-hidden="true"><svg class="astro__svg" viewBox="0 0 400 400"><g class="astro__ticks" id="astroTicks"></g></svg></div>
+        <div class="astro__spin astro__spin--stars" aria-hidden="true"><svg class="astro__svg" viewBox="0 0 400 400"><g class="astro__stars" id="astroStars"></g></svg></div>
         <div class="astro__hand" id="astroHand" aria-hidden="true"><span></span></div>
         <div class="astro__center">
           <span class="astro__days" id="cdDays">–</span>
@@ -359,8 +380,9 @@
     <div class="footer__photo" aria-hidden="true"><img id="footerPhoto" src="assets/photos/closing.webp" alt="" width="1000" height="1333" loading="lazy"></div>
     <div class="footer__content">
       <img class="footer__mono" id="footerMono" src="assets/img/monogram.webp" alt="P and H monogram" width="640" height="514" loading="lazy">
+      <p class="footer__with" data-rise>With love</p>
       <p class="title footer__names"><span class="ink">Preetika &amp; Himanshu</span></p>
-      <p class="label" data-rise>With love · Umaid Palace, Dausa</p>
+      <p class="label footer__place" data-rise>Umaid Palace<br>Dausa</p>
       <button class="btn btn--ghost" id="shareBtn" type="button" data-rise>Share this invitation</button>
       <p class="footer__toast" id="shareToast" role="status" aria-live="polite"></p>
     </div>

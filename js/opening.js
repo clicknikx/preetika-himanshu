@@ -118,9 +118,8 @@ export function initOpening(config, { onUnlock, onOpen } = {}) {
   tap.addEventListener('click', (e) => { e.stopPropagation(); open(); });
   frame.addEventListener('click', () => { if (!opened) open(); });
 
-  // the button under the names: one tap glides the camera through the arch to the photos
-  const openBtn = $('#openInvite'), hint = $('#scrollHint');
-  if (hint) hint.textContent = matchMedia('(pointer: coarse)').matches ? 'or swipe up' : 'or scroll down';
+  // the button under the names: one tap glides the camera through the arch to the photos (swiping works too)
+  const openBtn = $('#openInvite');
   if (openBtn) openBtn.addEventListener('click', (e) => { e.stopPropagation(); if (onOpen) onOpen(); });
 
   // pause the lit loop once the opening has been left behind (saves battery)
