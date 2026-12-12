@@ -49,7 +49,7 @@ export function initMotion() {
   function setupSections() {
   // ---------- shared: script titles write themselves in; other lines rise ----------
   $$('.title .ink')
-    .filter((el) => el.id !== 'momentsInk' && !el.classList.contains('no-write') && !el.closest('.invite__names') && !el.closest('.thanks'))
+    .filter((el) => el.id !== 'momentsInk' && !el.classList.contains('no-write') && !el.closest('.invite__names'))
     .forEach((el) => gsap.fromTo(el, unwritten, { ...write, duration: 2, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 86%' } }));
   $$('[data-rise]').forEach((el) => gsap.from(el, { y: 40, opacity: 0, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
 
@@ -84,9 +84,11 @@ export function initMotion() {
     .forEach((el) => scrubIn(el, { opacity: 0, y: 26 }, { opacity: 1, y: 0 }, el, 'top 100%', 'top 86%'));
   gsap.fromTo('.mandala', { scale: .8 }, { scale: 1.15, ease: 'none', scrollTrigger: { trigger: '.sec--invite', start: 'top bottom', end: 'bottom top', scrub: true } });
 
-  // ---------- SECRET: the sealed envelope drifts down into the spotlight, then the hint appears ----------
-  gsap.from('#secretStage', { y: 70, scale: .92, opacity: 0, duration: 1.4, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '#secret', start: 'top 72%' } });
-  gsap.from('#secretFoot', { y: 24, opacity: 0, duration: 1, delay: .6, ease: 'power2.out', scrollTrigger: { trigger: '#secret', start: 'top 72%' } });
+  // ---------- SECRET: the three envelopes drop into the spotlight one by one, then the guide and the Save the Date card ----------
+  gsap.timeline({ scrollTrigger: { trigger: '#envs', start: 'top 82%' } })
+    .from('.envcol', { y: -60, rotate: (i) => [-9, 4, 8][i], opacity: 0, duration: 1, stagger: .16, ease: 'back.out(1.5)', clearProps: 'transform,opacity' })
+    .from('#plaque', { y: 46, opacity: 0, duration: 1, ease: 'power3.out', clearProps: 'transform,opacity' }, .25)
+    .from('#secretGuide', { y: 18, opacity: 0, duration: .8, ease: 'power2.out', clearProps: 'transform,opacity' }, .55);
 
   // ---------- COUNTDOWN: the astrolabe assembles itself ----------
   gsap.timeline({ scrollTrigger: { trigger: '#astro', start: 'top 80%' } })

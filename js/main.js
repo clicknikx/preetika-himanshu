@@ -3,7 +3,6 @@ import { initFx } from './fx.js';
 import { initMotion } from './motion.js';
 import { initOpening } from './opening.js';
 import { initLazyVideos, initOffscreenPause, initStory, initSecret, initCountdown, initCalendar, initVenue, initFamilies, initShare } from './sections.js';
-import { initRSVP } from './rsvp.js';
 
 const run = (fn) => { try { return fn(); } catch (err) { console.error(err); return null; } };
 
@@ -19,5 +18,4 @@ run(() => initSecret());
 run(() => initCalendar(CONFIG.events));
 run(() => initVenue(CONFIG.venue));
 run(() => initFamilies());
-run(() => initRSVP(CONFIG.rsvp));
 run(() => initShare());

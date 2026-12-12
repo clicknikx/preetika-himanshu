@@ -119,69 +119,129 @@
         <img class="divider" src="assets/img/o1.webp" alt="" width="1200" height="514" loading="lazy" data-ink>
         <p class="label" data-ink>With the blessings of</p>
         <p class="invite__family" data-ink><span>Manish Jalan &amp;</span> <span>Puja Jalan</span></p>
-        <p class="invite__family" data-ink><span>Surinder Chanana &amp;</span> <span>Seema Chanana</span></p>
+        <p class="invite__family invite__family--elders" data-ink><span>Smt. Annapurna Jalan &amp;</span> <span>Late Shri Nand Lal Jalan</span></p>
+        <p class="invite__family invite__family--next" data-ink><span>Surinder Chanana &amp;</span> <span>Seema Chanana</span></p>
+        <p class="invite__family invite__family--elders" data-ink><span>Late Shri Roshan Lal Chanana &amp;</span> <span>Smt. Raj Rani Chanana</span></p>
         <p class="invite__note" data-ink>And our loving family</p>
       </div>
     </div>
   </section>
 
-  <!-- ============ A LITTLE SECRET · one wax-sealed envelope; the invitation waits here until it is opened ============ -->
+  <!-- ============ A LITTLE SECRET · three wax-sealed envelopes each hold one part of the date; the invitation waits here until all three are open ============ -->
   <section class="sec sec--secret" id="secret" aria-labelledby="secret-title">
     <div class="spot" aria-hidden="true"></div>
     <div class="wrap secret">
       <header class="head secret__head" id="secretHead">
-        <h2 class="title" id="secret-title"><span class="ink" id="secretInk">A little secret awaits</span></h2>
-        <p class="sub" id="secretSub" data-rise>Our wedding date is sealed inside</p>
+        <h2 class="title title--sm" id="secret-title"><span class="ink" id="secretInk">A little secret awaits</span></h2>
+        <p class="sub" id="secretSub" data-rise>Three envelopes hold our wedding date</p>
       </header>
 
-      <div class="secret__stage" id="secretStage">
-        <div class="secret__float">
-          <div class="envelope" id="envelope">
-            <div class="envelope__halo" aria-hidden="true"></div>
-            <div class="envelope__back" aria-hidden="true"></div>
-            <div class="envelope__inside" aria-hidden="true"></div>
-            <div class="envelope__glow" aria-hidden="true"></div>
-            <div class="envelope__flap" id="envFlap" aria-hidden="true">
-              <img class="envelope__flap-out" src="assets/img/env-flap.webp" alt="" width="960" height="662" decoding="async">
-              <span class="envelope__flap-dim"></span>
-              <span class="envelope__flap-in"></span>
-              <span class="envelope__flap-indim"></span>
-            </div>
-            <div class="savecard" id="saveCard" aria-hidden="true">
-              <div class="savecard__inner">
-                <p class="savecard__kicker">Save the Date</p>
-                <span class="savecard__rule" data-later></span>
-                <div class="savecard__row" data-later>
-                  <span class="savecard__side savecard__side--l">Sunday</span>
-                  <span class="savecard__bar"></span>
-                  <span class="savecard__day"><span class="odo"><span class="odo__strip">3</span></span><span class="odo"><span class="odo__strip">1</span></span></span>
-                  <span class="savecard__bar"></span>
-                  <span class="savecard__side savecard__side--r">January</span>
-                </div>
-                <p class="savecard__year" data-later>2027</p>
-                <p class="savecard__line" data-later>Our forever begins</p>
-                <p class="savecard__place" data-later>Umaid Palace · Dausa</p>
-              </div>
-              <span class="savecard__sheen"></span>
-            </div>
-            <img class="envelope__pocket" src="assets/img/env-pocket.webp" alt="" width="960" height="958" decoding="async">
-            <img class="envelope__shadow" src="assets/img/env-shadow.webp" alt="" width="960" height="958" decoding="async" aria-hidden="true">
-            <div class="envelope__seal" id="envSeal" aria-hidden="true">
-              <span class="seal__ring"></span><span class="seal__ring"></span>
-              <img class="seal__whole" src="assets/img/env-seal.webp" alt="" width="440" height="440" decoding="async">
-              <span class="seal__half seal__half--a"></span>
-              <span class="seal__half seal__half--b"></span>
-            </div>
-            <button type="button" class="envelope__tap" id="envTap" aria-label="Open the envelope to reveal our wedding date"></button>
-          </div>
+      <button type="button" class="guide" id="secretGuide">
+        <span class="guide__steps" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="guide__text" id="secretGuideText">Tap the glowing envelope</span>
+      </button>
+
+      <div class="envs" id="envs">
+        <div class="envs__pointer" id="envsPointer" aria-hidden="true"><span class="envs__tap">Tap</span></div>
+        <div class="envcol">
+          <button type="button" class="env" data-i="0" aria-label="Envelope 1 of 3: open it to see the day">
+            <span class="env__lift" aria-hidden="true">
+              <span class="env__halo"></span>
+              <span class="env__body">
+                <span class="env__back"></span>
+                <img class="env__inside" src="assets/img/env-inside.webp" alt="" width="320" height="221" decoding="async">
+                <span class="numcard"><span class="numcard__n">31</span></span>
+                <img class="env__pocket" src="assets/img/env-pocket.webp" alt="" width="320" height="319" decoding="async">
+                <img class="env__shadow" src="assets/img/env-shadow.webp" alt="" width="320" height="319" decoding="async">
+                <span class="env__flap">
+                  <span class="env__face"><img src="assets/img/env-flap.webp" alt="" width="320" height="221" decoding="async"><img class="env__shade" src="assets/img/env-flap-shade.webp" alt="" width="320" height="221" decoding="async"></span>
+                  <span class="env__face env__face--in"><img src="assets/img/env-flap-in.webp" alt="" width="320" height="221" decoding="async"><img class="env__shade" src="assets/img/env-flap-in-shade.webp" alt="" width="320" height="221" decoding="async"></span>
+                </span>
+                <span class="env__seal">
+                  <span class="env__ring"></span><span class="env__ring"></span>
+                  <img class="env__wax" src="assets/img/env-seal.webp" alt="" width="128" height="128" decoding="async">
+                  <img class="env__half env__half--a" src="assets/img/env-seal-a.webp" alt="" width="128" height="128" decoding="async">
+                  <img class="env__half env__half--b" src="assets/img/env-seal-b.webp" alt="" width="128" height="128" decoding="async">
+                </span>
+              </span>
+            </span>
+          </button>
         </div>
-        <video class="sparkle" id="sparkle" src="assets/video/v5-sparkle.mp4" playsinline preload="none" aria-hidden="true"></video>
+        <div class="envcol">
+          <button type="button" class="env" data-i="1" aria-label="Envelope 2 of 3: open it to see the month">
+            <span class="env__lift" aria-hidden="true">
+              <span class="env__halo"></span>
+              <span class="env__body">
+                <span class="env__back"></span>
+                <img class="env__inside" src="assets/img/env-inside.webp" alt="" width="320" height="221" decoding="async">
+                <span class="numcard"><span class="numcard__n">01</span></span>
+                <img class="env__pocket" src="assets/img/env-pocket.webp" alt="" width="320" height="319" decoding="async">
+                <img class="env__shadow" src="assets/img/env-shadow.webp" alt="" width="320" height="319" decoding="async">
+                <span class="env__flap">
+                  <span class="env__face"><img src="assets/img/env-flap.webp" alt="" width="320" height="221" decoding="async"><img class="env__shade" src="assets/img/env-flap-shade.webp" alt="" width="320" height="221" decoding="async"></span>
+                  <span class="env__face env__face--in"><img src="assets/img/env-flap-in.webp" alt="" width="320" height="221" decoding="async"><img class="env__shade" src="assets/img/env-flap-in-shade.webp" alt="" width="320" height="221" decoding="async"></span>
+                </span>
+                <span class="env__seal">
+                  <span class="env__ring"></span><span class="env__ring"></span>
+                  <img class="env__wax" src="assets/img/env-seal.webp" alt="" width="128" height="128" decoding="async">
+                  <img class="env__half env__half--a" src="assets/img/env-seal-a.webp" alt="" width="128" height="128" decoding="async">
+                  <img class="env__half env__half--b" src="assets/img/env-seal-b.webp" alt="" width="128" height="128" decoding="async">
+                </span>
+              </span>
+            </span>
+          </button>
+        </div>
+        <div class="envcol">
+          <button type="button" class="env" data-i="2" aria-label="Envelope 3 of 3: open it to see the year">
+            <span class="env__lift" aria-hidden="true">
+              <span class="env__halo"></span>
+              <span class="env__body">
+                <span class="env__back"></span>
+                <img class="env__inside" src="assets/img/env-inside.webp" alt="" width="320" height="221" decoding="async">
+                <span class="numcard"><span class="numcard__n">27</span></span>
+                <img class="env__pocket" src="assets/img/env-pocket.webp" alt="" width="320" height="319" decoding="async">
+                <img class="env__shadow" src="assets/img/env-shadow.webp" alt="" width="320" height="319" decoding="async">
+                <span class="env__flap">
+                  <span class="env__face"><img src="assets/img/env-flap.webp" alt="" width="320" height="221" decoding="async"><img class="env__shade" src="assets/img/env-flap-shade.webp" alt="" width="320" height="221" decoding="async"></span>
+                  <span class="env__face env__face--in"><img src="assets/img/env-flap-in.webp" alt="" width="320" height="221" decoding="async"><img class="env__shade" src="assets/img/env-flap-in-shade.webp" alt="" width="320" height="221" decoding="async"></span>
+                </span>
+                <span class="env__seal">
+                  <span class="env__ring"></span><span class="env__ring"></span>
+                  <img class="env__wax" src="assets/img/env-seal.webp" alt="" width="128" height="128" decoding="async">
+                  <img class="env__half env__half--a" src="assets/img/env-seal-a.webp" alt="" width="128" height="128" decoding="async">
+                  <img class="env__half env__half--b" src="assets/img/env-seal-b.webp" alt="" width="128" height="128" decoding="async">
+                </span>
+              </span>
+            </span>
+          </button>
+        </div>
       </div>
 
-      <div class="secret__foot" id="secretFoot">
-        <button type="button" class="secret__hint" id="secretHint"><span class="secret__hint-dot" aria-hidden="true"></span><span id="secretHintText">Tap the seal to open</span></button>
-        <p class="secret__next" id="secretNext" aria-hidden="true">Scroll on</p>
+      <div class="plaque" id="plaque">
+        <span class="plaque__glow" aria-hidden="true"></span>
+        <p class="plaque__kicker">Save the Date</p>
+        <div class="plaque__slots">
+          <div class="slot">
+            <span class="slot__box"><span class="slot__q" aria-hidden="true">?</span></span>
+            <span class="slot__cap"><span class="slot__was">Day</span><span class="slot__now" aria-hidden="true">Sunday</span></span>
+          </div>
+          <div class="slot">
+            <span class="slot__box"><span class="slot__q" aria-hidden="true">?</span></span>
+            <span class="slot__cap"><span class="slot__was">Month</span><span class="slot__now" aria-hidden="true">January</span></span>
+          </div>
+          <div class="slot">
+            <span class="slot__box"><span class="slot__q" aria-hidden="true">?</span></span>
+            <span class="slot__cap"><span class="slot__was">Year</span><span class="slot__now" aria-hidden="true">2027</span></span>
+          </div>
+        </div>
+        <div class="plaque__foot">
+          <p class="plaque__hint">Each envelope holds one part</p>
+          <p class="plaque__line" aria-hidden="true">Our forever begins</p>
+        </div>
+        <span class="plaque__sheen" aria-hidden="true"><i></i></span>
       </div>
+
+      <p class="secret__next" id="secretNext" aria-hidden="true">Scroll on</p>
       <p class="sr-only" id="dateReveal" aria-live="polite"></p>
     </div>
   </section>
@@ -327,52 +387,6 @@
       </div>
       <h2 class="title fam-title" id="families-title"><span class="ink no-write" id="famA">Two families.</span><span class="ink no-write" id="famB">One beautiful beginning</span></h2>
       <p class="sub" data-rise>The love that raised us.<br>The blessings that bring us together.</p>
-    </div>
-  </section>
-
-  <!-- ============ RSVP · indigo + lantern sky ============ -->
-  <section class="sec sec--rsvp" id="rsvp" aria-labelledby="rsvp-title">
-    <div class="wrap">
-      <header class="head">
-        <p class="label" data-rise>RSVP</p>
-        <h2 class="title" id="rsvp-title"><span class="ink">Will you join us?</span></h2>
-      </header>
-      <form class="form" id="rsvpForm" novalidate>
-        <label class="field" data-rise><span class="field__label">Your name(s)</span>
-          <input name="names" type="text" autocomplete="name" maxlength="120" required placeholder="e.g. Ananya &amp; Rohan"></label>
-        <fieldset class="field field--choice" data-rise><legend class="field__label">Will you be there?</legend>
-          <label class="pill"><input type="radio" name="attending" value="yes" checked><span>Yes, joyfully</span></label>
-          <label class="pill"><input type="radio" name="attending" value="no"><span>Sending love from afar</span></label>
-        </fieldset>
-        <div class="field field--guests" id="guestsField" data-rise><span class="field__label" id="guestsLabel">How many of you?</span>
-          <div class="stepper" role="group" aria-labelledby="guestsLabel">
-            <button type="button" data-step="-1" aria-label="One fewer">−</button>
-            <output id="guestsOut" aria-live="polite">2</output>
-            <button type="button" data-step="1" aria-label="One more">+</button>
-          </div>
-          <input type="hidden" name="guests" value="2">
-        </div>
-        <label class="field" data-rise><span class="field__label">A little wish for us</span>
-          <textarea name="wish" rows="3" maxlength="280" placeholder="Write a little wish for Preetika &amp; Himanshu…"></textarea></label>
-        <button class="btn btn--gold btn--block btn--shine" type="submit" data-rise>Send with love</button>
-        <p class="form__status" id="rsvpStatus" role="status" aria-live="polite"></p>
-      </form>
-      <div class="thanks" id="rsvpThanks" hidden tabindex="-1">
-        <p class="title"><span class="ink">Thank you</span></p>
-        <p class="sub" id="rsvpThanksText">Your reply is on its way to us.</p>
-        <button class="btn btn--ghost" id="rsvpAgain" type="button">Send another reply</button>
-      </div>
-
-      <div class="wishes">
-        <h3 class="title title--sm"><span class="ink">Little wishes</span></h3>
-        <p class="sub" data-rise>Every wish becomes a lantern.</p>
-        <div class="wishes__sky" id="wishSky" data-rise>
-          <img class="wishes__poster" src="assets/img/rs1.webp" alt="" width="1080" height="1910" loading="lazy">
-          <video class="wishes__video" data-src="assets/video/v-rs-loop.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
-          <div class="wishes__layer" id="wishLayer"></div>
-          <p class="wishes__empty" id="wishEmpty">Send a little wish and watch it float up here</p>
-        </div>
-      </div>
     </div>
   </section>
 

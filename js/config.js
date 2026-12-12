@@ -54,15 +54,6 @@ export const CONFIG = {
     },
   ],
 
-  rsvp: {
-    // Google Sheets web-app URL (see rsvp/README.md). When set, replies and little wishes
-    // are saved to your sheet and everyone's wishes float up as lanterns.
-    endpoint: '',
-    // Optional fallback: a family WhatsApp number in international format, digits only (e.g. '919812345678').
-    // Used only when `endpoint` is empty: the guest's reply opens WhatsApp ready to send.
-    whatsapp: '',
-  },
-
   // Optional background music, e.g. 'assets/audio/music.mp3'. It starts after the diya is lit.
   music: null,
 };
